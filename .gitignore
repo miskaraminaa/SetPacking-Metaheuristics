@@ -1,6 +1,19 @@
-
-.vscode/
-*.synctex.gz
+# Fichiers temporaires LaTeX
 *.aux
+*.fdb_latexmk
+*.fls
 *.log
+*.synctex.gz
 *.out
+*.toc
+*.lof
+*.lot
+*.bbl
+*.blg
+
+# Configuration locale VS Code
+.vscode/
+
+# Fichiers temporaires système
+.DS_Store
+Thumbs.db
