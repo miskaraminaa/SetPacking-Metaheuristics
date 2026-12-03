@@ -1,162 +1,51 @@
-% =====================================================================================
-% Document : rendu du EI1
-% Auteur : Xavier Gandibleux
-% Année académique : 2026-2027
-
-\section*{Livrable de l'exercice d'implémentation  1 : \\ Heuristiques de construction et d'amélioration gloutonnes}
-
-%%
-%% -----------------------------------------------------------------------------------------------------------------------------------------------------
-%%
-%    SECTION A CONSIDERER POUR LES ETUDIANTS DU PARCOURS ORO
-%
-%\vspace{5mm}
-%\noindent
-%\fbox{
-%  \begin{minipage}{0.97 \textwidth}
-%    \begin{center}
-%      \vspace{1mm}
-%      \Large{Formulation du SPP}
-%      \vspace{1mm}
-%    \end{center}
-%  \end{minipage}
-%}
-%\vspace{2mm}
-%
-%\noindent
-%Présenter la formulation du SPP. %Rechercher et citer une situation pratique que modélise le SPP en illustrant.
-
-%
-% -----------------------------------------------------------------------------------------------------------------------------------------------------
-%
-
-\vspace{5mm}
-\noindent
-\fbox{
-  \begin{minipage}{0.97 \textwidth}
-    \begin{center}
-      \vspace{1mm}
-        \Large{Modélisation JuMP du SPP}
-      \vspace{1mm}
-    \end{center}
-  \end{minipage}
-}
-\vspace{2mm}
-
-\noindent
-Présenter la modélisation JuMP du SPP.
-
-%
-% -----------------------------------------------------------------------------------------------------------------------------------------------------
-%
-
-\vspace{5mm}
-\noindent
-\fbox{
-  \begin{minipage}{0.97 \textwidth}
-    \begin{center}
-      \vspace{1mm}
-        \Large{Instances numériques de SPP}
-      \vspace{1mm}
-    \end{center}
-  \end{minipage}
-}
-\vspace{2mm}
-
-\noindent
-Présenter les 10 instances sélectionnées sous forme de tableau.
-
-%
-% -----------------------------------------------------------------------------------------------------------------------------------------------------
-%
-
-\vspace{5mm}
-\noindent
-\fbox{
-  \begin{minipage}{0.97 \textwidth}
-    \begin{center}
-      \vspace{1mm}
-        \Large{Heuristique de construction appliquée au SPP}
-      \vspace{1mm}
-    \end{center}
-  \end{minipage}
-}
-\vspace{2mm}
-
-\noindent
-Présenter l'algorithme mis en \oe uvre. Illustrer sur un exemple didactique.
-
-%
-% -----------------------------------------------------------------------------------------------------------------------------------------------------
-%
-
-\vspace{5mm}
-\noindent
-\fbox{
-  \begin{minipage}{0.97 \textwidth}
-    \begin{center}
-      \vspace{1mm}
-        \Large{Heuristique d'amélioration appliquée au SPP}
-      \vspace{1mm}
-    \end{center}
-  \end{minipage}
-}
-\vspace{2mm}
-
-\noindent
-Présenter l'algorithme mis en oeuvre. Illustrer sur un exemple didactique.
-
-%
-% -----------------------------------------------------------------------------------------------------------------------------------------------------
-%
-
-\vspace{5mm}
-\noindent
-\fbox{
-  \begin{minipage}{0.97 \textwidth}
-    \begin{center}
-      \vspace{1mm}
-        \Large{Expérimentation numérique}
-      \vspace{1mm}
-    \end{center}
-  \end{minipage}
-}
-\vspace{2mm}
-
-\noindent
-Présenter l'environnement machine sur lequel les algorithmes vont tourner (référence). 
-Présenter  sous forme synthétique (tableau, graphique...) les résultats obtenus pour les 10 instances sélectionnées.
-
-%
-% -----------------------------------------------------------------------------------------------------------------------------------------------------
-%
-
-\vspace{5mm}
-\noindent
-\fbox{
-  \begin{minipage}{0.97 \textwidth}
-    \begin{center}
-      \vspace{1mm}
-        \Large{Discussion}
-      \vspace{1mm}
-    \end{center}
-  \end{minipage}
-}
-\vspace{2mm}
-
-\noindent
-Questions type pour mener votre discussion :
-
-\begin{itemize}
-\item au regard des temps de résolution requis par le solveur MIP pour obtenir une solution optimale à  l'instance considérée, l'usage d'une heuristique se justifie-t-il?
-
-\item avec pour référence la solution optimale, quelle est la qualité des solutions obtenues avec l'heuristique de construction et l'heuristique d'amélioration? \\
-Sur le plan des temps de résolution, quel est le rapport  entre le temps consommé par le solveur MIP et vos heuristiques?
-
-\item Le recours aux (méta)heuristiques apparaît-il prometteur ? \\
-Entrevoyez-vous des pistes d'amélioration à apporter à vos heuristiques?
-
-\vfill
-\break
-
-\end{itemize}
+\section*{EI1 -- Construction et amélioration}
+\subsection*{Modélisation JuMP du SPP}
+Le problème consiste à sélectionner des colonnes de poids $c_j$ sans partager de contrainte. Avec $x_j\in\{0,1\}$, on maximise $\sum_j c_jx_j$ sous les contraintes $\sum_j a_{ij}x_j\leq 1$ pour chaque ligne $i$. JuMP représente les variables binaires et les contraintes ; GLPK résout le modèle avec une limite de 60 secondes. Seul le statut OPTIMAL certifie l'optimum.
+\subsection*{Instances numériques}
+\begin{center}\begin{tabular}{lrr} Instance & Contraintes & Variables\\\hline
+didactic.dat & 7 & 9 \\
+pb\_1000rnd0100.dat & 5000 & 1000 \\
+pb\_100rnd0100.dat & 500 & 100 \\
+pb\_100rnd0700.dat & 100 & 100 \\
+pb\_2000rnd0100.dat & 10000 & 2000 \\
+pb\_200rnd0100.dat & 1000 & 200 \\
+pb\_500rnd0100.dat & 2500 & 500 \\
+pb\_500rnd0600.dat & 2500 & 500 \\
+pb\_500rnd1300.dat & 1500 & 500 \\
+pb\_500rnd1700.dat & 1500 & 500 \\
+\end{tabular}\end{center}
+\subsection*{Heuristique de construction}
+On part de la solution vide. Parmi les colonnes admissibles de poids positif, on sélectionne celle qui maximise le rapport poids sur nombre de contraintes (le poids seul si aucune contrainte). On interdit ensuite toutes les colonnes incompatibles. On répète jusqu'à épuisement des candidats. Par exemple, une colonne de poids 12 couvrant deux lignes a une utilité de 6, contre 4 pour une colonne de poids 8 couvrant deux lignes.
+\subsection*{Heuristique d'amélioration}
+La recherche locale retire une colonne sélectionnée et ajoute une colonne non sélectionnée si la faisabilité est conservée et si le gain est strictement positif. Elle recommence au premier échange améliorant. Par exemple, remplacer une colonne de poids 8 par une colonne admissible de poids 10 augmente le score de 2. La terminaison découle du nombre fini de solutions et de la croissance stricte du score.
+\subsection*{Expérimentation numérique et discussion}
+Les dix instances ont été traitées. Les durées sont des temps écoulés en secondes, et non des mesures de temps CPU strict. La configuration matérielle et la version de Julia ne sont pas renseignées dans les fichiers transmis. Les valeurs ci-dessous proviennent du fichier resultats\_EI1.csv contenant dix instances, et non du fichier historique de cinq instances.
+\begin{center}\small\begin{tabular}{lrrrrr}\toprule
+Instance & Glouton & Local & GLPK & Statut & Écart (\%) \\ 
+\midrule
+didactic & 30 & 30 & 30 & Optimal & 0 \\ 
+1000rnd0100 & 49 & 49 & 42 & Limite & -- \\ 
+100rnd0100 & 342 & 343 & 372 & Optimal & 7,796 \\ 
+100rnd0700 & 495 & 495 & 503 & Optimal & 1,59 \\ 
+2000rnd0100 & 37 & 37 & -- & Limite & -- \\ 
+200rnd0100 & 351 & 365 & 391 & Limite & -- \\ 
+500rnd0100 & 285 & 285 & 262 & Limite & -- \\ 
+500rnd0600 & 6 & 6 & 6 & Limite & -- \\ 
+500rnd1300 & 380 & 381 & 395 & Limite & -- \\ 
+500rnd1700 & 150 & 154 & 155 & Limite & -- \\ 
+\bottomrule\end{tabular}\end{center}
+\begin{center}\small\begin{tabular}{lrrr}\toprule
+Instance & Construction (s) & Local (s) & GLPK (s) \\ 
+\midrule
+didactic & 0,001 & 0 & 0,805 \\ 
+1000rnd0100 & 0,055 & 10,866 & 62,651 \\ 
+100rnd0100 & 0,005 & 0,199 & 2,539 \\ 
+100rnd0700 & 0,001 & 0,04 & 0,002 \\ 
+2000rnd0100 & 0,497 & 170,204 & 121,136 \\ 
+200rnd0100 & 0,016 & 2,915 & 60,051 \\ 
+500rnd0100 & 0,135 & 14,908 & 60,677 \\ 
+500rnd0600 & 0,04 & 5,631 & 62,133 \\ 
+500rnd1300 & 0,084 & 5,423 & 60,194 \\ 
+500rnd1700 & 0,016 & 6,362 & 60,299 \\ 
+\bottomrule\end{tabular}\end{center}
+La recherche locale améliore quatre solutions sur dix sans dégradation. Le gain maximal est de 3,99\% sur 200rnd0100. Trois optimums sont certifiés ; l'écart moyen sur ces trois instances est de 3,13\%. Pour les sept autres, la limite de temps empêche de conclure à l'optimalité. Sur 1000rnd0100 et 500rnd0100, les scores heuristiques dépassent les solutions trouvées par GLPK dans le délai. Sur 2000rnd0100, aucune valeur du solveur n'est disponible. Le temps local de 170,204 s sur cette dernière instance montre le coût des explorations de voisinage. La diversification de GRASP et les voisinages supplémentaires de VND constituent donc des pistes d'amélioration.

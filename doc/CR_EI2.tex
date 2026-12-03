@@ -3,9 +3,72 @@
 GRASP répète une construction réalisable suivie d'une amélioration locale et conserve la meilleure solution. Pour chaque étape, soient $u_{min}$ et $u_{max}$ les utilités extrêmes des candidats admissibles. La liste restreinte contient les candidats dont l'utilité est au moins $u_{max}-\alpha(u_{max}-u_{min})$. Un candidat est tiré uniformément dans cette liste. Pour $\alpha=0$, seuls les meilleurs candidats sont retenus ; pour $\alpha=1$, tous sont admissibles au tirage.
 \subsection*{Composant additionnel : VND}
 La variante classique utilise l'échange 1-1. VND explore successivement l'ajout d'une colonne, l'échange 1-1 et l'échange 1-2. Après chaque amélioration stricte, elle revient au premier voisinage. Si aucun voisinage n'améliore la solution, la descente se termine. L'échange 1-2 peut par exemple remplacer une colonne de poids 10 par deux colonnes compatibles de poids 6 et 7. Les listes d'incidence permettent de vérifier les contraintes sans recalculer le produit matriciel complet.
-\subsection*{Protocole expérimental}
-Les dix instances du EI1 sont utilisées. Pour chacune des deux variantes, tester $\alpha\in\{0;0,3;0,6;1\}$ avec dix répétitions et les graines 1 à 10. Chaque exécution dispose de 60 secondes hors préparation des incidences. Les mesures doivent être réalisées sur la même machine et après échauffement Julia. Le fichier resultats\_EI2.csv contient les scores, temps et nombres d'itérations ; synthese\_EI2.csv contient les minimums, maximums et moyennes par groupe.
-\subsection*{Analyse et recommandation}
-Comparer les scores moyens des deux variantes pour chaque alpha, puis les meilleurs scores à ceux du EI1. Un alpha intermédiaire (0,3) est un réglage initial proposé, non une recommandation validée expérimentalement. VND explore davantage de voisins mais peut effectuer moins de redémarrages dans un même budget. Les mesures doivent déterminer si ce compromis est favorable. Pour les instances dont l'optimum est prouvé, calculer l'écart relatif à cet optimum ; sinon comparer les valeurs réalisables sans les présenter comme des optima.
-\subsection*{Conclusion provisoire}
-La construction randomisée et les trois voisinages constituent une extension de EI1. Les résultats EI2 ne sont pas encore mesurés : aucune supériorité ni recommandation définitive ne peut être affirmée. Le code doit être testé sous Julia sur la machine du CIE avant remise. Le modèle officiel EI2 de Madoc n'était pas inclus dans le dépôt ; cette section reprend les exigences de l'énoncé.
+\subsection*{Protocole expérimental et traçabilité}
+La synthèse transmise contient 80 groupes (10 instances, 2 variantes, 4 valeurs de $\alpha$), chacun de deux répétitions. Le fichier détaillé transmis ne contient que 12 lignes, toutes sur didactic, avec des durées proches d'une seconde. Ces lignes concordent avec les groupes correspondants de la synthèse. Le budget des autres groupes ne peut pas être confirmé à partir de ces fichiers. Les résultats suivants sont donc une analyse exploratoire de la synthèse, et non une validation d'une campagne de 60 secondes et dix répétitions. Les caractéristiques de la machine restent à documenter.
+
+Pour comparer des instances de tailles différentes, on calcule le gain relatif moyen par rapport au score local EI1 $z_i^{EI1}$ :
+\[G(v,\alpha)=\frac{100}{10}\sum_{i=1}^{10}\frac{\bar z_{i,v,\alpha}-z_i^{EI1}}{z_i^{EI1}}.\]
+Chaque instance reçoit le même poids. Ce critère ne mesure pas un écart à l'optimum.
+\subsection*{Influence du paramètre $\alpha$}
+\begin{center}\small\begin{tabular}{rrr}\toprule
+$\alpha$ & GRASP (\%) & GRASP + VND (\%) \\ 
+\midrule
+0 & 0,262 & 3,258 \\ 
+0,3 & 15,043 & 16,04 \\ 
+0,6 & 14,487 & 16,204 \\ 
+1 & 13,114 & 15,36 \\ 
+\bottomrule\end{tabular}\end{center}
+\begin{center}\includegraphics[width=.85\linewidth]{gain_alpha.pdf}\end{center}
+La diversification améliore les scores moyens par rapport à $\alpha=0$. GRASP classique atteint son meilleur gain moyen à 0,3 (15,04\%), tandis que VND atteint 16,20\% à 0,6. La différence entre 0,3 et 0,6 pour VND est faible (0,16 point) : le réglage 0,6 est recommandé à titre provisoire, sans conclusion statistique forte.
+\subsection*{Comparaison des méthodes à réglage commun}
+Le tableau suivant fixe $\alpha=0,6$ pour les deux variantes afin d'isoler l'effet du voisinage, et présente les moyennes des deux répétitions.
+\begin{center}\small\begin{tabular}{lrrr}\toprule
+Instance & EI1 local & GRASP & GRASP + VND \\ 
+\midrule
+didactic & 30 & 30 & 30 \\ 
+1000rnd0100 & 49 & 67 & 67 \\ 
+100rnd0100 & 343 & 372 & 372 \\ 
+100rnd0700 & 495 & 503 & 503 \\ 
+2000rnd0100 & 37 & 40 & 40 \\ 
+200rnd0100 & 365 & 412,5 & 415 \\ 
+500rnd0100 & 285 & 302,5 & 320,5 \\ 
+500rnd0600 & 6 & 8 & 8 \\ 
+500rnd1300 & 381 & 452 & 468,5 \\ 
+500rnd1700 & 154 & 183 & 192 \\ 
+\bottomrule\end{tabular}\end{center}
+VND égale GRASP sur six instances et l'améliore sur quatre à ce réglage. Les trois optimums certifiés du EI1 sont atteints par les deux variantes à 0,6. Sur 500rnd1300, VND obtient une moyenne de 468,5 contre 381 pour EI1. Les scores dépassant les valeurs GLPK non certifiées ne constituent pas une preuve d'optimalité. Le coût en temps et le nombre d'itérations ne peuvent pas être comparés rigoureusement sur les dix instances faute de fichier détaillé complet.
+\clearpage
+\subsection*{Résultats détaillés de la synthèse}
+Chaque cellule donne le triplet minimum / maximum / moyenne pour deux répétitions. Les valeurs sont reprises de synthese\_EI2.csv.
+\paragraph{GRASP classique}
+\begin{center}\small\begin{tabular}{lrrrr}\toprule
+Instance & 0 & 0,3 & 0,6 & 1 \\ 
+\midrule
+didactic & 30 / 30 / 30 & 30 / 30 / 30 & 30 / 30 / 30 & 30 / 30 / 30 \\ 
+1000rnd0100 & 49 / 49 / 49 & 67 / 67 / 67 & 67 / 67 / 67 & 67 / 67 / 67 \\ 
+100rnd0100 & 352 / 352 / 352 & 372 / 372 / 372 & 372 / 372 / 372 & 370 / 371 / 370,5 \\ 
+100rnd0700 & 495 / 495 / 495 & 495 / 495 / 495 & 503 / 503 / 503 & 501 / 503 / 502 \\ 
+2000rnd0100 & 37 / 37 / 37 & 40 / 40 / 40 & 40 / 40 / 40 & 40 / 40 / 40 \\ 
+200rnd0100 & 365 / 365 / 365 & 403 / 405 / 404 & 411 / 414 / 412,5 & 408 / 414 / 411 \\ 
+500rnd0100 & 285 / 285 / 285 & 310 / 318 / 314 & 300 / 305 / 302,5 & 295 / 298 / 296,5 \\ 
+500rnd0600 & 6 / 6 / 6 & 8 / 8 / 8 & 8 / 8 / 8 & 8 / 8 / 8 \\ 
+500rnd1300 & 381 / 381 / 381 & 458 / 458 / 458 & 449 / 455 / 452 & 427 / 436 / 431,5 \\ 
+500rnd1700 & 154 / 154 / 154 & 189 / 189 / 189 & 180 / 186 / 183 & 175 / 175 / 175 \\ 
+\bottomrule\end{tabular}\end{center}
+\paragraph{GRASP + VND}
+\begin{center}\small\begin{tabular}{lrrrr}\toprule
+Instance & 0 & 0,3 & 0,6 & 1 \\ 
+\midrule
+didactic & 30 / 30 / 30 & 30 / 30 / 30 & 30 / 30 / 30 & 30 / 30 / 30 \\ 
+1000rnd0100 & 54 / 54 / 54 & 67 / 67 / 67 & 67 / 67 / 67 & 67 / 67 / 67 \\ 
+100rnd0100 & 367 / 367 / 367 & 372 / 372 / 372 & 372 / 372 / 372 & 372 / 372 / 372 \\ 
+100rnd0700 & 496 / 496 / 496 & 496 / 496 / 496 & 503 / 503 / 503 & 503 / 503 / 503 \\ 
+2000rnd0100 & 37 / 37 / 37 & 40 / 40 / 40 & 40 / 40 / 40 & 40 / 40 / 40 \\ 
+200rnd0100 & 397 / 397 / 397 & 408 / 413 / 410,5 & 415 / 415 / 415 & 415 / 416 / 415,5 \\ 
+500rnd0100 & 285 / 285 / 285 & 320 / 320 / 320 & 318 / 323 / 320,5 & 307 / 315 / 311 \\ 
+500rnd0600 & 6 / 6 / 6 & 8 / 8 / 8 & 8 / 8 / 8 & 8 / 8 / 8 \\ 
+500rnd1300 & 398 / 398 / 398 & 472 / 474 / 473 & 466 / 471 / 468,5 & 437 / 460 / 448,5 \\ 
+500rnd1700 & 157 / 157 / 157 & 192 / 192 / 192 & 192 / 192 / 192 & 192 / 192 / 192 \\ 
+\bottomrule\end{tabular}\end{center}
+\subsection*{Conclusion et limites}
+Les résultats exploratoires suggèrent un intérêt de la randomisation et de VND. Une campagne reproductible, avec un budget identique documenté, davantage de répétitions et le CSV détaillé complet, reste nécessaire pour confirmer ces observations. Il faudra conserver les graines, les temps et les nombres d'itérations, ainsi que la configuration matérielle. La trame officielle EI2 de Madoc n'a pas été fournie ; cette section conserve la structure disponible et répond aux points expérimentaux dans la limite des données reçues.
