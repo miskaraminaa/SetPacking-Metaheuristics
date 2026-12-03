@@ -171,7 +171,6 @@ Les résultats sont disponibles dans le dossier `res/` :
 
 Les solutions obtenues par GLPK après expiration de la limite de temps ne sont pas considérées comme des optimums certifiés.
 
-Attention : les fichiers CSV peuvent être écrasés lors d'une nouvelle expérimentation.
 
 ## Documentation
 
